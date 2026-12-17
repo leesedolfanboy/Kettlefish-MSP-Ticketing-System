@@ -1,6 +1,20 @@
-from flask import Blueprint, request, session, render_template, redirect, url_for, flash
 from werkzeug.security import check_password_hash
-from database import check_if_user_exists_with, add_staff_member, fetch_all_from, add_computer, add_ticket
+from flask import (
+    Blueprint,
+    request,
+    session,
+    render_template,
+    redirect,
+    url_for
+)
+from database import (
+    check_if_user_exists_with,
+    add_staff_member,
+    fetch_all_from,
+    add_computer,
+    add_ticket,
+    delete_ticket
+)
 
 routes = Blueprint("routes", __name__)
 
@@ -70,11 +84,15 @@ def tickets():
         return redirect(url_for("routes.index"))
 
     if request.method == "POST":
-        issue = request.form.get("issue", "")
-        staff_id = request.form.get("staff_id")
-        computer_id = request.form.get("computer_id")
+        if request.form["action"] == "delete":
+            ticket_id = request.form["ticket_id"]
+            delete_ticket(ticket_id)
+        else:
+            issue = request.form["issue"]
+            staff_id = request.form["staff_id"]
+            computer_id = request.form["computer_id"]
 
-        add_ticket(staff_id, computer_id, issue)
+            add_ticket(staff_id, computer_id, issue)
 
     # supply data to be displayed via function
     return render_template(

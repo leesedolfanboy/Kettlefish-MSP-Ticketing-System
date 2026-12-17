@@ -16,6 +16,7 @@
             <th>Computer ID</th>
             <th>Issue</th>
             <th>Status</th>
+            <th></th>
         </tr>
 
         {% for ticket in tickets %}
@@ -25,15 +26,25 @@
                 <td>{{ ticket["computer_id"] }}</td>
                 <td>{{ ticket["issue"] }}</td>
                 <td>{{ ticket["status"] }}</td>
+
+                <td>
+                    <form method="post">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="ticket_id" value="{{ ticket['ticket_id'] }}">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
             </tr>
         {% else %}
             <tr>
-                <td colspan="5">No tickets found</td>
+                <td colspan="6">No tickets found</td>
             </tr>
         {% endfor %}
     </table>
 
     <form method="post">
+        <input type="hidden" name="action" value="add">
+
         <label for="staff_id">Staff member</label>
         <br>
         <select id="staff_id" name="staff_id" required>

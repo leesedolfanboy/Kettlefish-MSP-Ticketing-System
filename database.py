@@ -125,11 +125,21 @@ def add_ticket(staff_id, computer_id, issue):
         connection.commit()
 
         flash("Ticket added successfully", "success")
+    finally:
+        connection.close()
 
-        return True
-    except sqlite3.IntegrityError:
-        flash("Ticket could not be added", "error")
 
-        return False
+def delete_ticket(ticket_id):
+    connection = get_db_connection()
+
+    try:
+        connection.execute(
+            """
+            DELETE FROM tickets
+            WHERE ticket_id = ?
+            """,
+            (ticket_id,)
+        )
+        connection.commit()
     finally:
         connection.close()

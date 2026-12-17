@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Tickets page
+{% endblock %}
+
+{% block heading %}
+    Tickets
+{% endblock %}
+
+{% block body %}
+    <table>
+        <tr>
+            <th>Ticket ID</th>
+            <th>Staff ID</th>
+            <th>Computer ID</th>
+            <th>Issue</th>
+            <th>Status</th>
+        </tr>
+
+        {% for ticket in tickets %}
+            <tr>
+                <td>{{ ticket["ticket_id"] }}</td>
+                <td>{{ ticket["staff_id"] }}</td>
+                <td>{{ ticket["computer_id"] }}</td>
+                <td>{{ ticket["issue"] }}</td>
+                <td>{{ ticket["status"] }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">No tickets found</td>
+            </tr>
+        {% endfor %}
+    </table>
+
+    <form method="post">
+        <label for="staff_id">Staff member</label>
+        <br>
+        <select id="staff_id" name="staff_id" required>
+            <option value="">Choose staff member</option> <!-- value="" is needed so that "Choose staff member" isn't a submittable option -->
+
+            {% for member in staff %}
+                <option value="{{ member["staff_id"] }}"> <!-- each option carries staff ID so that the ticket can be linked to a staff member after form is submitted -->
+                    {{ member["first_name"] }} {{ member["last_name"] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <p></p>
+
+        <label for="computer_id">Computer</label>
+        <br>
+        <select id="computer_id" name="computer_id" required> <!-- each option carries computer ID so that the ticket can be linked to a computer after form is submitted -->
+            <option value="">Choose a computer</option>
+
+            {% for computer in computers %}
+                <option value="{{ computer["computer_id"] }}">
+                    {{ computer["device_name"] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <p></p>
+
+        <label for="issue">Issue</label>
+        <br>
+        <input id="issue" type="text" name="issue" required>
+
+        <p></p>
+
+        <button type="submit">Submit</button>
+    </form>
+{% endblock %}

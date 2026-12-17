@@ -1,6 +1,6 @@
-from flask import Blueprint, request, session, render_template, redirect, url_for
+from flask import Blueprint, request, session, render_template, redirect, url_for, flash
 from werkzeug.security import check_password_hash
-from database import check_if_user_exists_with, add_staff_member, fetch_all_from, add_computer
+from database import check_if_user_exists_with, add_staff_member, fetch_all_from, add_computer, add_ticket
 
 routes = Blueprint("routes", __name__)
 
@@ -41,7 +41,7 @@ def staff():
 
         add_staff_member(first_name, last_name, email)
 
-    # supply staff data to be displayed via function
+    # supply data to be displayed via function
     return render_template("staff.html", staff=fetch_all_from("staff"))
 
 
@@ -59,5 +59,27 @@ def computers():
 
         add_computer(device_name, service_tag, make, model)
 
-    # supply computer data to be displayed via function
+    # supply data to be displayed via function
     return render_template("computers.html", computers=fetch_all_from("computers"))
+
+
+@routes.route("/tickets", methods=["POST", "GET"])
+def tickets():
+    # redirect to login if user is not logged in
+    if "username" not in session:
+        return redirect(url_for("routes.index"))
+
+    if request.method == "POST":
+        issue = request.form.get("issue", "")
+        staff_id = request.form.get("staff_id")
+        computer_id = request.form.get("computer_id")
+
+        add_ticket(staff_id, computer_id, issue)
+
+    # supply data to be displayed via function
+    return render_template(
+        "tickets.html",
+        tickets=fetch_all_from("tickets"),
+        staff=fetch_all_from("staff"),
+        computers=fetch_all_from("computers")
+    )

@@ -5,6 +5,11 @@ from flask import flash
 def get_db_connection():
     connection = sqlite3.connect("DATABASE.db")
     connection.row_factory = sqlite3.Row
+
+    connection.execute(
+        "PRAGMA foreign_keys = ON"
+    )
+
     return connection
 
 
@@ -101,5 +106,30 @@ def add_computer(device_name, service_tag, make, model):
         flash("Computer added successfully", "success")
     except sqlite3.IntegrityError:
         flash("Computer with that service tag already exists", "error")
+    finally:
+        connection.close()
+
+
+def add_ticket(staff_id, computer_id, issue):
+    connection = get_db_connection()
+
+    try:
+        connection.execute(
+            """
+            INSERT INTO tickets (staff_id, computer_id, issue)
+            VALUES (?, ?, ?)
+            """,
+            (staff_id, computer_id, issue)
+        )
+
+        connection.commit()
+
+        flash("Ticket added successfully", "success")
+
+        return True
+    except sqlite3.IntegrityError:
+        flash("Ticket could not be added", "error")
+
+        return False
     finally:
         connection.close()

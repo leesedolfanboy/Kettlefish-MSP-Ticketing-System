@@ -1,70 +1,63 @@
-import sqlite3
-
-from flask import Blueprint, request, session, render_template, redirect, url_for, flash
+from flask import Blueprint, request, session, render_template, redirect, url_for
 from werkzeug.security import check_password_hash
-from database import get_db_connection, fetch_all_from
+from database import check_if_user_exists_with, add_staff_member, fetch_all_from, add_computer
 
-routes = Blueprint('routes', __name__)
+routes = Blueprint("routes", __name__)
 
 
-@routes.route('/', methods=['POST', 'GET'])
+@routes.route("/", methods=["POST", "GET"])
 def index():
-    if request.method == 'POST':
-        username = request.form['username']
-        password = request.form['password']
+    # redirect to staff page if user is already logged in
+    if "username" in session:
+        return redirect(url_for("routes.staff"))
 
-        connection = get_db_connection()
+    if request.method == "POST":
+        username = request.form["username"]
+        password = request.form["password"]
 
-        user = connection.execute(
-            """
-            SELECT * FROM users
-            WHERE username = ?
-            """,
-            (username,)
-        ).fetchone()
+        user = check_if_user_exists_with(username)
 
-        connection.close()
-
+        # check if user exists and password is correct
         if user and check_password_hash(user["password_hash"], password):
+
+            # put user in session and redirect to staff page
             session["username"] = user["username"]
+            return redirect(url_for("routes.staff"))
 
-            return redirect(url_for('routes.staff'))
-
-        elif "username" in session:
-            return redirect(url_for('routes.staff'))
-
+    # otherwise, render index.html
     return render_template("index.html")
 
 
-@routes.route("/staff", methods=['POST', 'GET'])
+@routes.route("/staff", methods=["POST", "GET"])
 def staff():
+    # redirect to login if user is not logged in
     if "username" not in session:
-        return redirect(url_for('routes.index'))
+        return redirect(url_for("routes.index"))
 
     if request.method == "POST":
-        first_name = request.form['first_name']
-        last_name = request.form['last_name']
-        email = request.form['email']
+        first_name = request.form["first_name"]
+        last_name = request.form["last_name"]
+        email = request.form["email"]
 
-        connection = get_db_connection()
+        add_staff_member(first_name, last_name, email)
 
-        try:
-            connection.execute(
-                """
-                INSERT INTO staff (first_name, last_name, email)
-                VALUES (?, ?, ?)
-                """,
-                (first_name, last_name, email)
-            )
-
-            connection.commit()
-
-            flash("Staff member added successfully", "success")
-
-        except sqlite3.IntegrityError:
-            flash("Staff member with the same email already exists", "error")
-
-        finally:
-            connection.close()
-
+    # supply staff data to be displayed via function
     return render_template("staff.html", staff=fetch_all_from("staff"))
+
+
+@routes.route("/computers", methods=["POST", "GET"])
+def computers():
+    # redirect to login if user is not logged in
+    if "username" not in session:
+        return redirect(url_for("routes.index"))
+
+    if request.method == "POST":
+        device_name = request.form["device_name"]
+        service_tag = request.form["service_tag"]
+        make = request.form["make"]
+        model = request.form["model"]
+
+        add_computer(device_name, service_tag, make, model)
+
+    # supply computer data to be displayed via function
+    return render_template("computers.html", computers=fetch_all_from("computers"))

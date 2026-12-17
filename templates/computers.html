@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Computers page
+{% endblock %}
+
+{% block heading %}
+    Computers
+{% endblock %}
+
+{% block body %}
+    <table>
+        <tr>
+            <th>Computer ID</th>
+            <th>Device name</th>
+            <th>Service tag</th>
+            <th>Make</th>
+            <th>Model</th>
+        </tr>
+
+        {% for computer in computers %}
+            <tr>
+                <td>{{ computer["computer_id"] }}</td>
+                <td>{{ computer["device_name"] }}</td>
+                <td>{{ computer["service_tag"] }}</td>
+                <td>{{ computer["make"] }}</td>
+                <td>{{ computer["model"] }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">No computers found</td>
+            </tr>
+        {% endfor %}
+    </table>
+
+    <form method="post">
+        <label for="device_name">Device name</label>
+        <br>
+        <input id="device_name" type="text" name="device_name">
+
+        <p></p>
+
+        <label for="service_tag">Service tag</label>
+        <br>
+        <input id="service_tag" type="text" name="service_tag">
+
+        <p></p>
+
+        <label for="make">Make</label>
+        <br>
+        <input id="make" type="text" name="make">
+
+        <p></p>
+
+        <label for="model">Model</label>
+        <br>
+        <input id="model" type="text" name="model">
+
+        <p></p>
+
+        <button type="submit">Submit</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Staff page
+{% endblock %}
+
+{% block heading %}
+    Staff
+{% endblock %}
+
+{% block content %}
+    <table>
+        <tr>
+            <th>Staff ID</th>
+            <th>First name</th>
+            <th>Last name</th>
+            <th>Email</th>
+            <th>Computer ID</th>
+        </tr>
+
+        {% for member in staff %}
+            <tr>
+                <td>{{ member["staff_id"] }}</td>
+                <td>{{ member["first_name"] }}</td>
+                <td>{{ member["last_name"] }}</td>
+                <td>{{ member["email"] }}</td>
+                <td>{{ member["computer_id"] }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">No staff members found</td>
+            </tr>
+        {% endfor %}
+    </table>
+
+    <form method="post">
+        <label for="first_name">First name</label>
+        <br>
+        <input id="first_name" type="text" name="first_name">
+
+        <p></p>
+
+        <label for="last_name">Last name</label>
+        <br>
+        <input id="last_name" type="text" name="last_name">
+
+        <p></p>
+
+        <label for="email">Email</label>
+        <br>
+        <input id="email" type="text" name="email">
+
+        <p></p>
+
+        <button type="submit">Submit</button>
+    </form>
+{% endblock %}
